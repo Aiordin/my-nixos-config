@@ -101,16 +101,6 @@ window-rule {
     shadow { off; }
 }
 
-// waypaper 壁纸选择器：浮动居中面板而非平铺。
-// 它只是一个 Gtk.Window（没 Gtk.Application），Nix 包装后 app-id 可能是
-// "waypaper" 也可能是 ".waypaper-wrapped"，所以用可选点的前缀正则。
-window-rule {
-    match app-id=r"^(\.)?waypaper$"
-    open-floating true
-    default-column-width { proportion 0.62; }
-    default-window-height { proportion 0.72; }
-}
-
 // 从 glassy-niri 复制的特定应用美化规则（纯 blur，无 xray）
 window-rule {
     match app-id="org.pwmt.zathura"

@@ -123,8 +123,8 @@ in
       # mpvpaper 取色同步脚本已移除：新版 noctalia/mpvpaper 插件自带
       # service 抽帧并调用 wallpaper-set，不再需要外部同步进程。
 
-      # wallhaven 与 waypaper 的脚本入口已停用：前者由官方
-      # noctalia/wallhaven 插件接管，后者不再是壁纸主入口。
+      # wallhaven / waypaper 的外部脚本入口与 matugen 取色模块已删除，
+      # 壁纸与取色完全由 Noctalia 官方承担（wallhaven 插件 + 内置模板）。
 
       # 取色模板由 Noctalia 官方内置模板分发（niri/qt/luciole/btop），
       # kitty/starship/fastfetch/fcitx5 用 user 模板；

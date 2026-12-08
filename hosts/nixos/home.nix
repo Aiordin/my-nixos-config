@@ -30,11 +30,9 @@
     ../../modules/home/tools/programs.nix
     ../../modules/home/tools/devbox.nix
 
-    # 已被 Noctalia 接管，保留文件但不启用：
+    # 已被 Noctalia 接管，对应文件已移除：
     #   waybar / eww / swayidle —— 状态栏、小组件、空闲管理现在都由
     #   modules/home/desktop/noctalia 提供，同时启用会出现双状态栏/双锁屏。
-    #   matugen / waypaper —— 壁纸管理与取色已切回 Noctalia 官方，
-    #   启用会导致两套系统同时写 kitty/niri 配色、抢壁纸入口。
   ];
 
   #锁屏设置

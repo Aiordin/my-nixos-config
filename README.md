@@ -160,9 +160,9 @@ home-manager switch --flake .#kid@nixos
 
 运行时依赖由 noctalia 模块安装：`mpvpaper`、`mpv`、`ffmpeg`、`socat`。
 
-> waypaper + matugen 的旧方案（`modules/home/desktop/waypaper/`、
-> `modules/home/desktop/matugen/`）已停用：文件保留便于回退，但不再 import，
-> 避免与 Noctalia 抢壁纸入口、重复写 kitty/niri 配色。
+> waypaper + matugen 的旧方案已完全移除（原 `modules/home/desktop/waypaper/`、
+> `modules/home/desktop/matugen/`），避免与 Noctalia 抢壁纸入口、
+> 重复写 kitty/niri 配色。如需回退，从 git 历史取回对应提交即可。
 
 ### 壁纸定时轮换（可选）
 
