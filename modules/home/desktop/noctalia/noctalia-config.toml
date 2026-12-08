@@ -1,0 +1,396 @@
+[audio]
+enable_overdrive = true
+
+[backdrop]
+blur_intensity = 0.68999998457729816
+tint_intensity = 0.0
+
+[bar]
+order = ["bar"]
+# 旧版的 visibility = "dodge" 在 noctalia 5.6.0 已被移除（会被当成
+# 一个名为 visibility 的栏去解析，从而报 "expected a table, found a string"）。
+# 想保持原来的「有窗口就躲开」行为，对应新字段是 smart_auto_hide：
+# 工作区为空时显示、有窗口时隐藏（指针自动隐藏 auto_hide 与它互斥，
+# 同时开启时 smart 优先）。
+[bar.bar]
+background_opacity = 0.0
+border_width = 0.0
+capsule = true
+# 5.6.0 把 palette role "outline" 改名为 "outline_variant"，
+# 继续用 outline 会走临时兼容并回退成默认颜色。
+capsule_border = "outline_variant"
+capsule_foreground = "secondary"
+capsule_opacity = 0.79
+capsule_padding = 10.0
+capsule_radius = 80
+capsule_thickness = 0.95999998226761818
+enabled = true
+panel_overlap = 0
+font_family = "JetBrains Mono"
+margin_ends = 8
+margin_edge = 6
+scale = 1.1
+shadow = false
+smart_auto_hide = true
+end = [
+    "media",
+    "wallpaper",
+    "mpvpaper",
+    "tray",
+    "battery",
+    "volume",
+    "temp",
+    "notifications",
+    "session",
+]
+center = ["clock"]
+start = ["launcher", "workspaces", "active_window"]
+# thickness 在 5.6.0 要求整数（原来写 28.8 会报 expected an integer）
+thickness = 29
+
+[battery]
+# 笔记本主电池（BAT1, A32-K55）低电量告警阈值。
+# noctalia 按 UPower 的“显示电池”（多电池合并电量）判定，
+# 5%/2% 的升级告警是内置的，这里只调起始阈值。
+warning_threshold = 15
+
+# 外设（罗技鼠标 hidpp）单独阈值，不影响主电池
+[battery.device."/org/freedesktop/UPower/devices/battery_hidpp_battery_0"]
+warning_threshold = 30
+
+[brightness]
+enable_ddcutil = false
+
+[calendar]
+# Noctalia 的「日程」只认 ICS，所以接入一份本地日历：
+# 由 china-calendar（systemd 定时器每天重算）生成，内容为
+#   节气、月相、日出日落、最近节日的倒计时。
+# 文件路径见下方 account.path；脚本随 noctalia 模块安装。
+enabled = true
+
+# 这些事件本身就是当天信息，不需要再未发提醒
+[calendar.reminders]
+enabled = false
+
+    [calendar.account.chinese-calendar]
+    name = "中国历法"
+    # vdir：本地目录形式的日历集（path 下每个子目录是一个日历），
+    # 不依赖网络协议，也不逼 libcurl 读 file://。
+    provider = "vdir"
+    color = "#e5c07b"
+    # china-calendar 生成的 ICS 写在这里：
+    #   ~/.local/share/calendars/china/china.ics
+    path = "/home/kid/.local/share/calendars"
+
+[desktop_widgets]
+schema_version = 2
+widget_order = ["desktop-widget-0000000000000003"]
+
+[desktop_widgets.grid]
+cell_size = 16
+major_interval = 4
+visible = true
+
+[desktop_widgets.widget.desktop-widget-0000000000000003]
+box_height = 0.0
+box_width = 0.0
+# 居中：内置屏 2560x1440 @ scale 1.5 → 逻辑 1706x960，中心 (853, 480)
+# （原值 1280x720 是按半分辨率算的，在 1.5 倍缩放下会偏右下）
+cx = 853.0
+cy = 480.0
+rotation = 0.0
+type = "fancy_audio_visualizer"
+
+[desktop_widgets.widget.desktop-widget-0000000000000003.settings]
+background = false
+# 没有音频播放时淡出，别一直挂着一圈静止的波纹。
+# （fancy_audio_visualizer 的空闲行为由 fade_when_idle 控制；
+#   show_when_idle 只属于普通的 audio_visualizer。）
+fade_when_idle = true
+visualization_mode = "wave_rings"
+
+[dock]
+auto_hide = false
+enabled = true
+margin_edge = 6
+radius = 20
+reserve_space = false
+show_dots = true
+smart_auto_hide = true
+
+[idle]
+behavior_order = [ "lock", "screen-off", "lock-and-suspend" ]
+
+    [idle.behavior.lock]
+    action = "lock"
+    enabled = true
+    timeout = 300.0
+
+    [idle.behavior.lock-and-suspend]
+    action = "lock_and_suspend"
+    enabled = true
+    timeout = 900.0
+
+    [idle.behavior.screen-off]
+    action = "screen_off"
+    enabled = true
+    timeout = 360.0
+
+[hooks]
+started = ["~/.config/noctalia/theme-sync.sh", "~/.config/noctalia/location-apply.sh"]
+theme_mode_changed = ["~/.config/noctalia/theme-sync.sh"]
+# 不挂 wallpaper_changed hook：视频壁纸的取色由 noctalia/mpvpaper 插件自己
+# 抽帧完成（它把该输出上的 Noctalia 壁纸撤下，视频才能透出来）。
+# 外部再 wallpaper-set 一张缩略图会把静态图盖在视频上。
+session_locked = ["~/.config/noctalia/session-hook.sh lock"]
+session_unlocked = ["~/.config/noctalia/session-hook.sh unlock"]
+power_profile_changed = ["~/.config/noctalia/power-hook.sh"]
+
+[hot_corners.bottom_right]
+action = "window_switcher"
+
+[lockscreen_widgets]
+enabled = false
+schema_version = 2
+widget_order = []
+
+[lockscreen_widgets.grid]
+cell_size = 16
+major_interval = 4
+visible = true
+
+
+[location]
+# 坐标不写在这里：由 ip-locate.sh 在登录时（Clash 启动前）定位一次，
+# 存到 ~/.local/state/noctalia/location-fixed.json，再由 location-apply.sh
+# 写进 GUI 层并关掉 auto_locate。开代理时自动定位会把位置定到代理节点
+#（实测是仁川），天气与夜灯调度都会跟着错。
+# 想手动钉住位置，写 ~/.config/noctalia/china-calendar.toml：
+#   latitude = 31.2304
+#   longitude = 121.4737
+custom_schedule = false
+
+[nightlight]
+enabled = false
+temperature_day = 6500
+temperature_night = 5500
+
+[osd]
+background_opacity = 0.84999998100101948
+offset_y = 20
+position = "bottom_center"
+scale = 0.90000000596046448
+
+[osd.kinds]
+media = false
+
+[shell]
+font_family = "Noto Sans CJK SC"
+polkit_agent = true
+settings_show_advanced = true
+
+[shell.greeter_sync]
+auto_sync = true
+privilege_command = "pkexec"
+
+# 无障碍/高对比度。上游默认值是 false，但 5.6.0 升级后
+# ~/.local/state/noctalia/settings.toml 里被设成了 true，效果是把整个调色板
+# 压成纯黑/纯白：
+#   color2 #AAD94C（黄绿）→ #f8ffee（几乎白）
+#   color4 #89b4fa（蓝）  → #d9eeff（几乎白）
+# color0 又与 background 同为 #000000，于是 zsh-syntax-highlighting /
+# 命令提示全部失去颜色区分，看起来就是「高亮缺失」。
+#
+# 注意：settings.toml（GUI 层）优先级高于本文件，本行只保证下层默认正确。
+# 要真正生效，需把 GUI 层那条也改掉：
+#   noctalia msg config-set accessibility.high_contrast false
+# 或 GUI：设置 → 无障碍 → 高对比度。
+[accessibility]
+high_contrast = false
+
+[shell.panel]
+control_center_placement = "floating"
+control_center_position = "top_right"
+session_placement = "floating"
+session_position = "center"
+transparency_mode = "soft"
+wallpaper_placement = "floating"
+wallpaper_position = "center"
+
+[[shell.session.actions]]
+action = "lock"
+countdown_seconds = 0.0
+enabled = true
+shortcut = "1"
+variant = "default"
+
+[[shell.session.actions]]
+action = "logout"
+countdown_seconds = 0.0
+enabled = true
+shortcut = "2"
+variant = "default"
+
+[[shell.session.actions]]
+action = "lock_and_suspend"
+countdown_seconds = 0.0
+enabled = true
+shortcut = "3"
+variant = "default"
+
+[[shell.session.actions]]
+action = "reboot"
+countdown_seconds = 0.0
+enabled = true
+shortcut = "4"
+variant = "default"
+
+[[shell.session.actions]]
+action = "shutdown"
+countdown_seconds = 0.0
+enabled = true
+shortcut = "5"
+variant = "destructive"
+
+[[shell.session.actions]]
+action = "command"
+command = "notify-send 'Noctalia' 'Custom session entry'"
+countdown_seconds = 0.0
+enabled = false
+variant = "default"
+
+[theme]
+# 配色回到 Noctalia 官方：直接从当前壁纸提取 Material You 色板。
+# tonal-spot 方案是单一主色 + 色调梯度，比 m3-content 更和谐。
+builtin = "Ayu"
+mode = "auto"
+source = "wallpaper"
+wallpaper_scheme = "m3-tonal-spot"
+
+[theme.templates]
+# 内置模板分发：Noctalia 把壁纸取色写进这些应用。
+# 路径与现有 include 完全匹配（取自 5.6.0 的 assets/templates/builtin.toml）：
+#   kitty    → ~/.config/kitty/themes/noctalia.conf
+#   niri     → ~/.config/niri/noctalia.kdl（并确保 config.kdl 有 include）
+#   qt       → ~/.config/qt{5,6}ct/colors/noctalia.conf
+#   luciole  → ~/.config/luciole/colors.toml
+#   btop     → ~/.config/btop/themes/noctalia.theme（并把 btop.conf 的
+#              color_theme 改成 noctalia，然后 SIGUSR2 让运行中的 btop 重载）
+# fcitx5 的 nyxmellow 皮肤、starship、fastfetch、kitty 用下面声明的 user 模板。
+#
+# kitty 从内置列表里移除了：内置模板的 post_hook 用 `pkill -USR1 kitty`
+# 重载终端，但 kitty 的真实进程名是 `.kitty-wrapped`，匹配不到，
+# 造成切明暗后终端不重载、浅色主题下深字压深底。改用 user 模板自己控制 hook。
+#
+# 故意不加 umbriel：它的内置模板带 post_hook，会去写 umbriel/config.toml，
+# 而那份文件由 home-manager 部署成只读 store 链接。umbriel.nix 里已用
+# [include.optional] 声明了 noctalia.toml，改用 user 模板另说。
+builtin_ids = ["niri", "qt", "luciole", "btop"]
+community_ids = []
+
+# NyxMellow 动态 fcitx5 皮肤（mellow 形状 + Material You 自动取色）
+# 输入模板由 home-manager 声明：home-manager/modules/fcitx5/nyxmellow/
+# 输出写回主题目录，fcitx5 的 candidate 窗口通过
+# ~/.config/fcitx5/conf/classicui.conf 的 Theme=nyxmellow 使用它
+[theme.templates.user.nyxmellow_theme]
+index = 0
+input_path = "/home/kid/.local/share/fcitx5/themes/nyxmellow/templates/theme.conf"
+output_path = "/home/kid/.local/share/fcitx5/themes/nyxmellow/theme.conf"
+
+[theme.templates.user.nyxmellow_panel]
+index = 1
+input_path = "/home/kid/.local/share/fcitx5/themes/nyxmellow/templates/panel.svg"
+output_path = "/home/kid/.local/share/fcitx5/themes/nyxmellow/panel.svg"
+
+[theme.templates.user.nyxmellow_highlight]
+index = 2
+input_path = "/home/kid/.local/share/fcitx5/themes/nyxmellow/templates/highlight.svg"
+output_path = "/home/kid/.local/share/fcitx5/themes/nyxmellow/highlight.svg"
+# 主题重渲染后必须让 fcitx5 重读主题（classicui 只在启动时读一次）。
+#
+# 用 ReloadConfig（fcitx5-remote -r）而不是 pkill + restart：重启进程会把
+# 输入法打回未激活状态（fcitx5 的 ActiveByDefault=False），正在输入的预编辑
+# 内容直接丢失，表现为「候选窗消失、字母直接上屏，再按一次切换键才恢复」。
+# fcitx5-configtool 换主题走的也是 ReloadConfig，进程不重启、状态不丢。
+#
+# 仍然先 stop 掉 XDG autostart 拉起的游离实例：它占着 D-Bus 名字，会让
+# reload / 后续启动落到没有 QT_PLUGIN_PATH 的实例上（SVG 背景加载失败，
+# 退化成纯色块）。reload 时若 fcitx5 根本不在运行（--check 返回非 0），
+# 才回退到 systemd restart 把它拉起来 —— 服务单元里注入了 qtsvg 的
+# QT_PLUGIN_PATH，手动 fcitx5 -d 起来的实例没有这个环境。
+post_hook = "systemctl --user stop app-org.fcitx.Fcitx5@autostart.service 2>/dev/null || true; fcitx5-remote --check -r 2>/dev/null || systemctl --user restart fcitx5-daemon 2>/dev/null || true"
+
+# Starship 提示符：照搬 ech678/Nyxuri 的「结构 + palette 段」设计。
+#
+# 结构部分用命名色（magenta / red / cyan / green / yellow），只有
+# 文件末尾的 [palettes.noctalia] 段是占位符，在这里渲染成终端 16 色。
+# 好处：形状稳定，只有颜色跟着壁纸变；而且全是前景色、没有色块背景，
+# 可读性由终端自身配色保证。
+#
+# 模板在 modules/home/shell/starship.toml.tmpl，由
+# modules/home/shell/starship.nix 部署到下面的 input_path。
+[theme.templates.user.starship]
+index = 3
+input_path = "/home/kid/.config/noctalia/templates/starship.toml"
+output_path = "/home/kid/.config/starship.toml"
+
+# Fastfetch 系统信息面板：照搬 Nyxuri 的布局，配色走 m3 语义角色。
+# 模板在 modules/home/shell/fastfetch/config.jsonc.tmpl。
+#
+# 为什么不用 ANSI 命名色（上游写法）：终端 16 色在浅色主题下不保证
+# 对比度（实测 magenta 4.50:1），改用 m3 后浅色 6.13、深色 10.91。
+[theme.templates.user.fastfetch]
+index = 4
+input_path = "/home/kid/.config/noctalia/templates/fastfetch.jsonc"
+output_path = "/home/kid/.config/fastfetch/config.jsonc"
+
+# Kitty 终端 16 色：改用 user 模板接管内置模板，只为拿到正确的重载 hook。
+#
+# kitty 的真实进程名是 `.kitty-wrapped`（Nix wrapper exec 后的 comm），
+# 内置的 apply.sh 用 `pkill -USR1 kitty` 匹配不到，切明暗后终端不重载。
+# 这里按真实进程名发 SIGUSR1，kitty 收到后重读配置。
+# 同时兼容非 Nix 安装（进程名就是 kitty）的情况，两条都试。
+[theme.templates.user.kitty]
+index = 5
+input_path = "/home/kid/.config/noctalia/templates/kitty.conf"
+output_path = "/home/kid/.config/kitty/themes/noctalia.conf"
+post_hook = "pkill -USR1 -x '.kitty-wrapped' 2>/dev/null || pkill -USR1 -x kitty 2>/dev/null || true"
+
+[wallpaper]
+# Noctalia 官方壁纸管理：渲染、壁纸面板、目录扫描都由 shell 自己负责。
+# ~/Wallpapers 与视频子目录的视频壁纸插件共用同一个根目录。
+directory = "/home/kid/Wallpapers"
+fill_mode = "crop"
+
+
+[plugins]
+# 官方壁纸相关插件：
+#   noctalia/mpvpaper   视频/动态壁纸（自带 service，mpvpaper 渲染）
+#   noctalia/wallhaven  wallhaven 在线壁纸浏览与下载
+#   noctalia/umbriel-companion  Umbriel 会话的布局面板（壁纸取色同属 noctalia）
+# 注意：GUI 里勾选插件会写进 settings.toml 的 [plugins].enabled，
+# 那一层优先级更高，activation 会把这里的列表同步过去。
+enabled = ["noctalia/mpvpaper", "noctalia/wallhaven", "noctalia/umbriel-companion"]
+
+# 媒体组件：只有正在播放（有活动 MPRIS 播放器）时才显示，
+# 暂停/关掉播放器后自动隐藏，不在栏上留一个空壳。
+[widget.media]
+hide_when_no_media = true
+
+[widget.active_window]
+min_length = 0
+
+[widget.clock]
+format = "{:%a, %d %b %H:%M}"
+
+[widget.mpvpaper]
+type = "noctalia/mpvpaper:mpvpaper"
+
+[plugin_settings."noctalia/mpvpaper"]
+# 视频目录；插件面板与幻灯片都从这里扫描（mp4/webm/mkv/mov/gif）
+video_directory = "/home/kid/Wallpapers/video"
+picker_open_near_click = true
+
+[widget.tray]
+detached_panel = true
+drawer = true
