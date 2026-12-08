@@ -1,0 +1,19 @@
+--- a/src/ui/classic/inputwindow.cpp
++++ b/src/ui/classic/inputwindow.cpp
+@@ -831,14 +831,8 @@
+     prevHovered = prevRegion_.contains(x, y);
+     if (!prevHovered) {
+         nextHovered = nextRegion_.contains(x, y);
+-        if (!nextHovered) {
+-            for (int idx = 0, e = candidateRegions_.size(); idx < e; idx++) {
+-                if (candidateRegions_[idx].contains(x, y)) {
+-                    hoverIndex_ = idx;
+-                    break;
+-                }
+-            }
+-        }
++        // 指针悬停候选词不改变高亮，避免鼠标划过时打断键盘选词；
++        // 点击仍由 click() 按坐标独立判定，不受此处影响。
+     }
+ 
+     needRepaint = needRepaint || prevHovered_ != prevHovered;

@@ -1,0 +1,9 @@
+# Nix 构建产物
+result
+result-*
+
+# direnv
+.direnv/
+
+# Codewhale 运行时状态（hooks/scratch/截图等）
+.codewhale/
